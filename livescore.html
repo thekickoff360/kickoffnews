@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Scores & EPL Table — KickOff News</title>
+  <meta name="description" content="Real-time football live scores and EPL Premier League standings table.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    .livescore-section { margin-bottom: 40px; }
+    .livescore-section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.5rem;
+      letter-spacing: 0.06em;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    #aiscore-frame {
+      display: flex;
+      justify-content: center;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+    }
+    #aiscore-frame iframe {
+      border: none;
+      border-radius: var(--radius-lg);
+      max-width: 100%;
+    }
+    .epl-table-section {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+
+<div class="mobile-overlay" id="mobileOverlay"></div>
+<nav class="mobile-nav" id="mobileNav">
+  <div class="mobile-nav-header">
+    <div class="mobile-nav-logo">KickOff<span style="color:var(--text-primary)">News</span></div>
+    <button class="mobile-close" id="mobileClose"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <a href="index.html" class="mobile-nav-link"><i class="fa-solid fa-house"></i> Home</a>
+  <a href="livescore.html" class="mobile-nav-link active"><i class="fa-solid fa-signal"></i> Live Scores</a>
+  <a href="category.html?cat=Premier League" class="mobile-nav-link">Premier League</a>
+  <a href="category.html?cat=AFCON" class="mobile-nav-link">AFCON</a>
+  <a href="category.html?cat=Kenyan Premier League" class="mobile-nav-link">Kenyan PL</a>
+</nav>
+
+<header>
+  <nav class="navbar">
+    <div class="container">
+      <div class="navbar-inner">
+        <button class="hamburger" id="hamburger"><i class="fa-solid fa-bars"></i></button>
+        <a href="index.html" class="logo">KickOff<span>News</span></a>
+        <div class="nav-links">
+          <a href="index.html" class="nav-link">Home</a>
+          <a href="livescore.html" class="nav-link active">Live Scores</a>
+          <a href="category.html?cat=Premier League" class="nav-link">Premier League</a>
+          <a href="category.html?cat=LaLiga" class="nav-link">LaLiga</a>
+          <a href="category.html?cat=Bundesliga" class="nav-link">Bundesliga</a>
+          <a href="category.html?cat=Serie A" class="nav-link">Serie A</a>
+          <a href="category.html?cat=Champions League" class="nav-link">UCL</a>
+          <a href="category.html?cat=AFCON" class="nav-link">AFCON</a>
+          <a href="category.html?cat=African Football" class="nav-link">Africa</a>
+        </div>
+        <div class="nav-actions">
+          <button class="nav-dark-toggle" id="darkToggle"><i class="fa-solid fa-sun" id="darkIcon"></i></button>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <section class="section">
+    <div class="container">
+
+      <!-- LIVESCORES (AiScore) -->
+      <div class="livescore-section">
+        <div class="livescore-section-title">
+          <i class="fa-solid fa-signal" style="color:var(--accent);"></i> Live Scores
+        </div>
+        <div id="aiscore-frame">
+          <iframe src="https://www.aiscore.com?width=1200&theme=black" height="800" width="1200" scrolling="auto" frameborder="0"></iframe>
+        </div>
+      </div>
+
+      <!-- EPL TABLE (365Scores) -->
+      <div class="livescore-section" id="epl-table">
+        <div class="livescore-section-title">
+          <i class="fa-solid fa-trophy" style="color:#f0b429;"></i> Premier League Table
+        </div>
+        <div class="epl-table-section">
+          <div data-widget-type="entityStandings" data-entity-type="league" data-entity-id="7" data-lang="en" data-widget-id="73d36990-96df-496d-bc3e-9c0058c4cb96"></div>
+          <div id="powered-by" style="text-align:center;padding:8px;font-size:0.7rem;color:var(--text-muted);">
+            Powered by <a id="powered-by-link" href="https://www.365scores.com" target="_blank" style="color:var(--primary);">365Scores.com</a>
+          </div>
+          <script src="https://widgets.365scores.com/main.js"></script>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footer-bottom" style="justify-content:center;">
+      <span>© 2026 <a href="index.html" style="color:var(--primary);">KickOff News</a>. All rights reserved.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Theme
+  const toggle=document.getElementById('darkToggle'),icon=document.getElementById('darkIcon');
+  if(localStorage.getItem('kickoff_theme')==='light'){document.body.classList.add('light-mode');icon.className='fa-solid fa-moon';}
+  toggle?.addEventListener('click',()=>{const il=document.body.classList.toggle('light-mode');icon.className=il?'fa-solid fa-moon':'fa-solid fa-sun';localStorage.setItem('kickoff_theme',il?'light':'dark');});
+
+  // Nav
+  const h=document.getElementById('hamburger'),mn=document.getElementById('mobileNav'),mo=document.getElementById('mobileOverlay'),mc=document.getElementById('mobileClose');
+  h?.addEventListener('click',()=>{mn?.classList.add('open');mo?.classList.add('open');document.body.style.overflow='hidden';});
+  const close=()=>{mn?.classList.remove('open');mo?.classList.remove('open');document.body.style.overflow='';};
+  mc?.addEventListener('click',close); mo?.addEventListener('click',close);
+</script>
+</body>
+</html>

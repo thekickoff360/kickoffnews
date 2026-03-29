@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>News — KickOff News</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<div class="mobile-overlay" id="mobileOverlay"></div>
+<nav class="mobile-nav" id="mobileNav">
+  <div class="mobile-nav-header">
+    <div class="mobile-nav-logo">KickOff<span style="color:var(--text-primary)">News</span></div>
+    <button class="mobile-close" id="mobileClose"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <a href="index.html" class="mobile-nav-link"><i class="fa-solid fa-house"></i> Home</a>
+  <a href="category.html?cat=Premier League" class="mobile-nav-link">Premier League</a>
+  <a href="category.html?cat=LaLiga" class="mobile-nav-link">LaLiga</a>
+  <a href="category.html?cat=Bundesliga" class="mobile-nav-link">Bundesliga</a>
+  <a href="category.html?cat=Serie A" class="mobile-nav-link">Serie A</a>
+  <a href="category.html?cat=AFCON" class="mobile-nav-link">AFCON</a>
+  <a href="category.html?cat=African Football" class="mobile-nav-link">African Football</a>
+</nav>
+
+<header>
+  <nav class="navbar">
+    <div class="container">
+      <div class="navbar-inner">
+        <button class="hamburger" id="hamburger"><i class="fa-solid fa-bars"></i></button>
+        <a href="index.html" class="logo">KickOff<span>News</span></a>
+        <div class="nav-links">
+          <a href="index.html" class="nav-link">Home</a>
+          <a href="category.html?cat=Premier League" class="nav-link">Premier League</a>
+          <a href="category.html?cat=LaLiga" class="nav-link">LaLiga</a>
+          <a href="category.html?cat=Bundesliga" class="nav-link">Bundesliga</a>
+          <a href="category.html?cat=Serie A" class="nav-link">Serie A</a>
+          <a href="category.html?cat=Champions League" class="nav-link">UCL</a>
+          <a href="category.html?cat=AFCON" class="nav-link">AFCON</a>
+          <a href="category.html?cat=African Football" class="nav-link">Africa</a>
+        </div>
+        <div class="nav-actions">
+          <button class="nav-dark-toggle" id="darkToggle"><i class="fa-solid fa-sun" id="darkIcon"></i></button>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-title" id="pageTitle">All News</div>
+        <span id="articleCount" style="font-size:0.85rem;color:var(--text-muted);"></span>
+      </div>
+
+      <!-- Search bar -->
+      <div style="margin-bottom:24px;position:relative;">
+        <i class="fa-solid fa-magnifying-glass" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-muted);"></i>
+        <input type="text" id="filterSearch" placeholder="Search articles..." class="form-control"
+               style="background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);color:var(--text-primary);padding-left:42px;height:44px;">
+      </div>
+
+      <!-- Category tabs -->
+      <div class="cat-tabs mb-24" id="catTabs">
+        <button class="cat-tab active" data-cat="">All</button>
+        <button class="cat-tab" data-cat="Premier League">Premier League</button>
+        <button class="cat-tab" data-cat="LaLiga">LaLiga</button>
+        <button class="cat-tab" data-cat="Bundesliga">Bundesliga</button>
+        <button class="cat-tab" data-cat="Champions League">UCL</button>
+        <button class="cat-tab" data-cat="AFCON">AFCON</button>
+        <button class="cat-tab" data-cat="Kenyan Premier League">Kenyan PL</button>
+        <button class="cat-tab" data-cat="Harambee Stars">Harambee Stars</button>
+        <button class="cat-tab" data-cat="Serie A">Serie A</button>
+      </div>
+
+      <div class="grid-4" id="articlesGrid">
+        <div class="skeleton-card skeleton"><div class="skeleton-img"></div><div class="skeleton-body"><div class="skeleton-line skeleton"></div><div class="skeleton-line skeleton"></div></div></div>
+        <div class="skeleton-card skeleton"><div class="skeleton-img"></div><div class="skeleton-body"><div class="skeleton-line skeleton"></div><div class="skeleton-line skeleton"></div></div></div>
+        <div class="skeleton-card skeleton"><div class="skeleton-img"></div><div class="skeleton-body"><div class="skeleton-line skeleton"></div><div class="skeleton-line skeleton"></div></div></div>
+        <div class="skeleton-card skeleton"><div class="skeleton-img"></div><div class="skeleton-body"><div class="skeleton-line skeleton"></div><div class="skeleton-line skeleton"></div></div></div>
+      </div>
+
+      <div style="text-align:center;margin-top:32px;" id="loadMoreWrap">
+        <button id="loadMoreBtn" class="view-all" style="padding:10px 28px;font-size:0.85rem;cursor:pointer;" onclick="loadMore()">Load More</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footer-bottom" style="justify-content:center;">
+      <span>© 2026 <a href="index.html">KickOff News</a>. All rights reserved.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="js/api.js"></script>
+<script>
+let allArticles = [], page = 0, perPage = 12;
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Theme
+  const toggle = document.getElementById('darkToggle'), icon = document.getElementById('darkIcon');
+  if (localStorage.getItem('kickoff_theme') === 'light') { document.body.classList.add('light-mode'); icon.className='fa-solid fa-moon'; }
+  toggle?.addEventListener('click', () => { const il = document.body.classList.toggle('light-mode'); icon.className=il?'fa-solid fa-moon':'fa-solid fa-sun'; localStorage.setItem('kickoff_theme',il?'light':'dark'); });
+
+  // Nav
+  const h=document.getElementById('hamburger'),mn=document.getElementById('mobileNav'),mo=document.getElementById('mobileOverlay'),mc=document.getElementById('mobileClose');
+  h?.addEventListener('click',()=>{mn?.classList.add('open');mo?.classList.add('open');document.body.style.overflow='hidden';});
+  const close=()=>{mn?.classList.remove('open');mo?.classList.remove('open');document.body.style.overflow='';};
+  mc?.addEventListener('click',close); mo?.addEventListener('click',close);
+
+  // Params
+  const params = new URLSearchParams(window.location.search);
+  const cat = params.get('cat') || '';
+  const q   = params.get('q')   || '';
+
+  if (q) {
+    document.getElementById('pageTitle').textContent = `Search: "${q}"`;
+    allArticles = Storage.search(q);
+  } else if (cat) {
+    document.getElementById('pageTitle').textContent = cat;
+    allArticles = Storage.getPublished(cat);
+    document.querySelectorAll('#catTabs .cat-tab').forEach(b => { if(b.dataset.cat===cat){b.classList.add('active');}else{b.classList.remove('active');} });
+  } else {
+    document.getElementById('pageTitle').textContent = 'All News';
+    allArticles = Storage.getPublished();
+  }
+
+  // Search filter
+  let currentCat = cat;
+  document.getElementById('filterSearch').addEventListener('input', e => {
+    const q2 = e.target.value.trim().toLowerCase();
+    const base = currentCat ? Storage.getPublished(currentCat) : Storage.getPublished();
+    allArticles = q2 ? base.filter(a=>a.title.toLowerCase().includes(q2)||a.excerpt?.toLowerCase().includes(q2)) : base;
+    page = 0;
+    renderGrid();
+  });
+
+  // Cat tabs
+  document.querySelectorAll('#catTabs .cat-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#catTabs .cat-tab').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      currentCat = btn.dataset.cat;
+      allArticles = currentCat ? Storage.getPublished(currentCat) : Storage.getPublished();
+      document.getElementById('filterSearch').value = '';
+      page = 0;
+      renderGrid();
+    });
+  });
+
+  renderGrid();
+});
+
+function renderGrid() {
+  const grid = document.getElementById('articlesGrid');
+  const count = document.getElementById('articleCount');
+  const items = allArticles.slice(0, (page+1)*perPage);
+  count.textContent = `${allArticles.length} article${allArticles.length!==1?'s':''}`;
+  document.getElementById('loadMoreWrap').style.display = allArticles.length > items.length ? 'block' : 'none';
+
+  if (!allArticles.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><i class="fa-solid fa-newspaper"></i><h3>No articles found</h3><p>Try a different search or category.</p></div>`; return;
+  }
+  grid.innerHTML = items.map(a => `
+    <a href="${Utils.articleUrl(a)}" class="card">
+      <div class="card-img"><img src="${a.image||Utils.imgPlaceholder(a.category)}" alt="${a.title}" loading="lazy" onerror="this.src='${Utils.imgPlaceholder(a.category)}'"><div class="card-img-overlay"></div></div>
+      <div class="card-body"><div class="card-badge">${a.category}</div><div class="card-title">${a.title}</div><div class="card-meta"><i class="fa-regular fa-clock"></i> ${Utils.timeAgo(a.createdAt || a.date)} · ${a.author||'Staff'}</div></div>
+    </a>`).join('');
+}
+function loadMore() { page++; renderGrid(); }
+</script>
+</body>
+</html>

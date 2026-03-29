@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — KickOff News CMS</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="admin-body">
+
+<!-- SIDEBAR -->
+<aside class="admin-sidebar" id="sidebar">
+  <div class="admin-sidebar-logo">
+    <i class="fa-solid fa-futbol"></i>
+    <div><div>KickOff</div><small>CMS</small></div>
+  </div>
+  <nav class="admin-nav">
+    <a href="dashboard.html" class="admin-nav-link active"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+    <a href="editor.html" class="admin-nav-link"><i class="fa-solid fa-plus"></i> New Article</a>
+    <div style="margin-top:auto;padding-top:16px;border-top:1px solid #21262d;">
+      <a href="../index.html" class="admin-nav-link" target="_blank"><i class="fa-solid fa-arrow-up-right-from-square"></i> View Site</a>
+      <button onclick="logout()" class="admin-nav-link" style="width:100%;text-align:left;"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button>
+    </div>
+  </nav>
+</aside>
+
+<!-- MAIN -->
+<div class="admin-main">
+  <div class="admin-topbar">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <button id="sidebarToggle" style="color:#8b949e;font-size:1rem;width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:6px;background:none;border:none;cursor:pointer;transition:all 0.2s;" onmouseenter="this.style.background='#21262d'" onmouseleave="this.style.background='none'">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <span class="admin-topbar-title">Dashboard</span>
+    </div>
+    <a href="editor.html" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus"></i> New Article</a>
+  </div>
+
+  <div class="admin-content">
+    <!-- STATS -->
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-card"><div class="stat-card-label">Total Articles</div><div class="stat-card-value" id="statTotal">—</div></div>
+      <div class="stat-card"><div class="stat-card-label">Published</div><div class="stat-card-value green" id="statPublished">—</div></div>
+      <div class="stat-card"><div class="stat-card-label">Drafts</div><div class="stat-card-value yellow" id="statDrafts">—</div></div>
+      <div class="stat-card"><div class="stat-card-label">Categories</div><div class="stat-card-value" id="statCats">—</div></div>
+    </div>
+
+    <!-- QUICK SEARCH -->
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+      <div style="flex:1;position:relative;">
+        <i class="fa-solid fa-magnifying-glass" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#484f58;font-size:0.85rem;"></i>
+        <input type="text" id="tableSearch" placeholder="Search articles..." class="form-control" style="padding-left:36px;height:38px;font-size:0.875rem;">
+      </div>
+      <select id="statusFilter" class="form-control" style="width:130px;height:38px;font-size:0.875rem;">
+        <option value="">All Status</option>
+        <option value="published">Published</option>
+        <option value="draft">Draft</option>
+      </select>
+    </div>
+
+    <!-- TABLE -->
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Article</th>
+            <th>Category</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th style="text-align:right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="articlesTableBody">
+          <tr><td colspan="5" style="text-align:center;padding:40px;color:#484f58;"><i class="fa-solid fa-spinner fa-spin" style="margin-right:8px;"></i>Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container"></div>
+
+<!-- DELETE CONFIRM MODAL -->
+<div id="deleteModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:500;align-items:center;justify-content:center;">
+  <div style="background:#161b22;border:1px solid #30363d;border-radius:12px;padding:32px;max-width:380px;width:90%;text-align:center;">
+    <i class="fa-solid fa-triangle-exclamation" style="font-size:2.5rem;color:#f0b429;margin-bottom:16px;"></i>
+    <h3 style="color:#e6edf3;margin-bottom:8px;">Delete Article?</h3>
+    <p style="color:#8b949e;font-size:0.875rem;margin-bottom:24px;">This action cannot be undone.</p>
+    <div style="display:flex;gap:12px;justify-content:center;">
+      <button onclick="closeDeleteModal()" class="btn btn-secondary">Cancel</button>
+      <button onclick="confirmDelete()" class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script>
+  Auth.requireLogin();
+
+  let allRows = [];
+  let pendingDeleteId = null;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    loadDashboard();
+
+    // Sidebar toggle for mobile
+    document.getElementById('sidebarToggle')?.addEventListener('click', () => {
+      document.getElementById('sidebar')?.classList.toggle('mobile-open');
+    });
+
+    // Table search + filter
+    document.getElementById('tableSearch').addEventListener('input', filterTable);
+    document.getElementById('statusFilter').addEventListener('change', filterTable);
+  });
+
+  async function loadDashboard() {
+    const articles = await Storage.loadCache();
+    const published = articles.filter(a => a.status === 'published');
+    const drafts    = articles.filter(a => a.status === 'draft');
+    const cats = [...new Set(articles.map(a => a.category))];
+
+    document.getElementById('statTotal').textContent     = articles.length;
+    document.getElementById('statPublished').textContent = published.length;
+    document.getElementById('statDrafts').textContent    = drafts.length;
+    document.getElementById('statCats').textContent      = cats.length;
+
+    allRows = [...articles].sort((a,b) => new Date(b.date||b.createdAt||0) - new Date(a.date||a.createdAt||0));
+    renderTable(allRows);
+  }
+
+  function filterTable() {
+    const q = document.getElementById('tableSearch').value.toLowerCase();
+    const s = document.getElementById('statusFilter').value;
+    const filtered = allRows.filter(a => {
+      const matchQ = !q || a.title.toLowerCase().includes(q) || a.category.toLowerCase().includes(q);
+      const matchS = !s || a.status === s;
+      return matchQ && matchS;
+    });
+    renderTable(filtered);
+  }
+
+  function renderTable(articles) {
+    const tbody = document.getElementById('articlesTableBody');
+    if (!articles.length) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:40px;color:#484f58;"><i class="fa-solid fa-newspaper" style="margin-right:8px;"></i>No articles found</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = articles.map(a => `
+      <tr>
+        <td style="max-width:340px;">
+          <div style="font-weight:500;color:#e6edf3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:320px;">${a.title}</div>
+          <div style="font-size:0.72rem;color:#484f58;margin-top:2px;">${a.author||'Staff'} · ${a.id}</div>
+        </td>
+        <td style="white-space:nowrap;color:#8b949e;">${a.category}</td>
+        <td style="white-space:nowrap;color:#8b949e;">${a.date||'—'}</td>
+        <td><span class="${a.status==='published'?'badge-published':'badge-draft'}">${a.status||'draft'}</span></td>
+        <td style="text-align:right;white-space:nowrap;">
+          <a href="../${Utils.articleUrl(a)}" target="_blank" class="btn btn-secondary btn-sm" title="View"><i class="fa-solid fa-eye"></i></a>
+          <a href="editor.html?id=${a.id}" class="btn btn-secondary btn-sm" title="Edit"><i class="fa-solid fa-pen"></i></a>
+          <button onclick="deleteArticle('${a.id}')" class="btn btn-danger btn-sm" title="Delete"><i class="fa-solid fa-trash"></i></button>
+        </td>
+      </tr>`).join('');
+  }
+
+  function deleteArticle(id) {
+    pendingDeleteId = id;
+    document.getElementById('deleteModal').style.display = 'flex';
+  }
+  function closeDeleteModal() {
+    pendingDeleteId = null;
+    document.getElementById('deleteModal').style.display = 'none';
+  }
+  async function confirmDelete() {
+    if (!pendingDeleteId) return;
+    await Storage.delete(pendingDeleteId);
+    closeDeleteModal();
+    await loadDashboard();
+    Utils.toast('Article deleted.', 'info');
+  }
+  function logout() { Auth.logout(); window.location.href = 'index.html'; }
+</script>
+</body>
+</html>

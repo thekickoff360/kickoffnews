@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login — KickOff News CMS</title>
+  <link rel="icon" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="admin-body login-page">
+
+<div class="login-card">
+  <div class="login-logo">⚽ KickOff</div>
+  <div class="login-subtitle">CMS Admin Panel — Sign In</div>
+
+  <div class="login-error" id="loginError">
+    <i class="fa-solid fa-circle-exclamation"></i> Incorrect password. Please try again.
+  </div>
+
+  <form id="loginForm" autocomplete="off">
+    <div class="form-group">
+      <label class="form-label" for="password">Password</label>
+      <input type="password" id="password" class="form-control" placeholder="Enter admin password" autofocus required>
+    </div>
+    <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;height:44px;font-size:0.95rem;">
+      <i class="fa-solid fa-right-to-bracket"></i> Sign In
+    </button>
+  </form>
+
+  <p style="text-align:center;margin-top:20px;font-size:0.78rem;color:#484f58;">
+    <i class="fa-solid fa-lock" style="margin-right:4px;"></i>Admin access only · <a href="../index.html" style="color:#00c853;">← Back to Site</a>
+  </p>
+</div>
+
+<script src="../js/api.js"></script>
+<script>
+  // If already logged in, go to dashboard
+  if (Auth.isLoggedIn()) window.location.href = 'dashboard.html';
+
+  document.getElementById('loginForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const pw = document.getElementById('password').value;
+    if (Auth.login(pw)) {
+      window.location.href = 'dashboard.html';
+    } else {
+      document.getElementById('loginError').classList.add('show');
+      document.getElementById('password').value = '';
+      document.getElementById('password').focus();
+    }
+  });
+</script>
+</body>
+</html>
